@@ -20,7 +20,7 @@
     </p>
     <div class="hero-actions">
         <a href="{{ url_for('register') }}" class="hero-btn">Create free account</a>
-        <a href="#" class="hero-btn">See how it works</a>
+        <button type="button" class="hero-btn" id="video-open" aria-haspopup="dialog">See how it works</button>
     </div>
 
     <div class="hero-dashboard">
@@ -87,4 +87,39 @@
     </div>
 </section>
 
+<!-- Replace the video ID in data-src with your own YouTube video -->
+<dialog class="video-modal" id="video-modal" aria-label="How Spendly works">
+    <div class="video-modal-box">
+        <button type="button" class="video-modal-close" id="video-close" aria-label="Close video">&times;</button>
+        <iframe class="video-modal-frame" id="video-frame"
+                data-src="https://www.youtube.com/embed/aqz-KE-bpKQ"
+                title="How Spendly works"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allow="autoplay; encrypted-media; picture-in-picture"
+                allowfullscreen></iframe>
+    </div>
+</dialog>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const videoModal = document.getElementById('video-modal');
+    const videoFrame = document.getElementById('video-frame');
+
+    document.getElementById('video-open').addEventListener('click', () => {
+        videoFrame.src = videoFrame.dataset.src;
+        videoModal.showModal();
+    });
+
+    document.getElementById('video-close').addEventListener('click', () => videoModal.close());
+
+    // A click on the backdrop targets the dialog itself, not its contents
+    videoModal.addEventListener('click', (event) => {
+        if (event.target === videoModal) videoModal.close();
+    });
+
+    // Fires for the close button, outside click and Escape; unloading stops playback
+    videoModal.addEventListener('close', () => videoFrame.removeAttribute('src'));
+</script>
 {% endblock %}

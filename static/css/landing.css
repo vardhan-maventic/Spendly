@@ -1,4 +1,4 @@
-/* Landing page hero. Every rule is scoped to .hero so nothing else changes. */
+/* Landing page hero. Rules are scoped to the hero and the video modal. */
 
 .hero {
     display: block;
@@ -69,6 +69,9 @@
     font-size: 1.2rem;
     font-weight: 500;
     transition: background 0.2s;
+    border: none;
+    font-family: inherit;
+    cursor: pointer;
 }
 
 .hero .hero-btn:hover { background: #333; }
@@ -175,4 +178,45 @@
 @media (max-width: 600px) {
     .hero .hero-stats { grid-template-columns: 1fr; }
     .hero .hero-subtitle br { display: none; }
+}
+
+/* Video modal */
+
+.video-modal {
+    margin: auto; /* restores centering removed by the global reset */
+    width: min(800px, 92vw);
+    max-width: none;
+    border: none;
+    border-radius: var(--radius-md);
+    background: #121212;
+    overflow: hidden;
+}
+
+.video-modal::backdrop { background: rgba(0, 0, 0, 0.7); }
+
+.video-modal-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.video-modal-close {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 1.75rem;
+    line-height: 1;
+    padding: 0.5rem 0.9rem;
+    cursor: pointer;
+}
+
+.video-modal-close:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -4px;
+}
+
+.video-modal-frame {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: none;
 }
