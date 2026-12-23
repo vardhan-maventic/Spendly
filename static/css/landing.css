@@ -1,0 +1,178 @@
+/* Landing page hero. Every rule is scoped to .hero so nothing else changes. */
+
+.hero {
+    display: block;
+    max-width: none;
+    margin: 0;
+    padding: 65px 1rem 64px;
+    background: #fff;
+    text-align: center;
+}
+
+.hero .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #e6f6ef;
+    border: 1px solid #bfddce;
+    color: #2f6b52;
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+    padding: 0.25rem 19px;
+    margin-bottom: 40px;
+}
+
+.hero .hero-badge::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #4b9d78;
+}
+
+.hero .hero-title {
+    font-family: var(--font-body);
+    font-size: clamp(2.25rem, 7vw, 4rem);
+    font-weight: 600;
+    line-height: 1.05;
+    color: #121212;
+    margin-bottom: 30px;
+}
+
+.hero .hero-title span {
+    display: block;
+    color: #4b9d78;
+}
+
+.hero .hero-subtitle {
+    max-width: 580px;
+    margin: 0 auto 46px;
+    font-size: clamp(1rem, 2.5vw, 1.35rem);
+    line-height: 1.6;
+    color: #666;
+}
+
+.hero .hero-actions {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.hero .hero-btn {
+    padding: 0 32px;
+    line-height: 53px;
+    background: #121212;
+    color: #fff;
+    border-radius: 12px;
+    font-size: 1.2rem;
+    font-weight: 500;
+    transition: background 0.2s;
+}
+
+.hero .hero-btn:hover { background: #333; }
+
+/* Dashboard preview */
+
+.hero .hero-dashboard {
+    max-width: 800px;
+    margin: 59px auto 0;
+    padding: 22px;
+    background: #f7f7f5;
+    border: 1px solid #e2e1dc;
+    border-radius: 18px;
+    text-align: left;
+}
+
+.hero .hero-dots {
+    display: flex;
+    gap: 9px;
+    margin-bottom: 19px;
+}
+
+.hero .hero-dots span {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #e59a98;
+}
+
+.hero .hero-dots span:nth-child(2) { background: #f0c97e; }
+.hero .hero-dots span:nth-child(3) { background: #a9dfca; }
+
+.hero .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.hero .hero-stat,
+.hero .hero-chart {
+    background: #fff;
+    border: 1px solid #e2e1dc;
+    border-radius: 13px;
+}
+
+.hero .hero-stat {
+    padding: 17px 21px;
+    line-height: 1.4;
+}
+
+.hero .hero-stat p {
+    font-size: 0.95rem;
+    color: #999;
+}
+
+.hero .hero-stat strong {
+    display: block;
+    margin: 6px 0 2px;
+    font-size: 1.7rem;
+    font-weight: 600;
+    color: #121212;
+}
+
+.hero .hero-stat .is-up { color: #d0544f; }
+.hero .hero-stat .is-left { color: #4b9d78; }
+
+.hero .hero-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 16px 21px;
+}
+
+.hero .hero-row {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 12px;
+    align-items: center;
+}
+
+.hero .hero-row > span {
+    text-align: center;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: #666;
+}
+
+.hero .hero-track {
+    height: 10px;
+    background: #efeee9;
+    border-radius: 999px;
+}
+
+.hero .hero-fill {
+    height: 100%;
+    border-radius: 999px;
+}
+
+.hero .is-food { width: 72%; background: #e5a445; }
+.hero .is-travel { width: 48%; background: #4d87d6; }
+.hero .is-bills { width: 38%; background: #8177d4; }
+
+@media (max-width: 600px) {
+    .hero .hero-stats { grid-template-columns: 1fr; }
+    .hero .hero-subtitle br { display: none; }
+}
