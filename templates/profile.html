@@ -39,6 +39,7 @@
         <div class="profile-columns">
             <section class="profile-card">
                 <h2 class="profile-heading">Recent transactions</h2>
+                {% if transactions %}
                 <div class="profile-table-scroll">
                     <table class="profile-table">
                         <thead>
@@ -61,10 +62,14 @@
                         </tbody>
                     </table>
                 </div>
+                {% else %}
+                <p class="profile-empty">No transactions yet.</p>
+                {% endif %}
             </section>
 
             <section class="profile-card">
                 <h2 class="profile-heading">Spending by category</h2>
+                {% if categories %}
                 <ul class="profile-categories">
                     {% for category in categories %}
                     <li>
@@ -77,6 +82,9 @@
                     </li>
                     {% endfor %}
                 </ul>
+                {% else %}
+                <p class="profile-empty">No spending to show yet.</p>
+                {% endif %}
             </section>
         </div>
 
