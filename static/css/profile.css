@@ -86,6 +86,11 @@
 
 .profile-heading { font-size: 1.25rem; margin-bottom: 1rem; }
 
+.profile-empty {
+    font-size: 0.875rem;
+    color: var(--ink-muted);
+}
+
 .profile-table-scroll { overflow-x: auto; }
 
 .profile-table {
