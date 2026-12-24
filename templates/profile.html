@@ -12,6 +12,10 @@
 <section class="profile-section">
     <div class="profile-inner">
 
+        {% if request.args.get('added') %}
+        <div class="auth-success profile-notice" role="status">Expense added.</div>
+        {% endif %}
+
         <header class="profile-card profile-user">
             <div class="profile-avatar" aria-hidden="true">{{ user.initials }}</div>
             <div class="profile-user-details">
@@ -19,6 +23,7 @@
                 <p class="profile-email">{{ user.email }}</p>
                 <p class="profile-since">Member since {{ user.member_since }}</p>
             </div>
+            <a class="btn-primary profile-add" href="{{ url_for('add_expense') }}">Add expense</a>
         </header>
 
         <form class="profile-card profile-filter" method="get" action="{{ url_for('profile') }}">
