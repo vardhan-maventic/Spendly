@@ -1,11 +1,21 @@
 import os
 import secrets
 from datetime import date
+from decimal import Decimal, InvalidOperation
 
-from flask import Flask, redirect, render_template, request, session, url_for
+from flask import (
+    Flask,
+    abort,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 from werkzeug.security import check_password_hash
 
 from database.db import (
+    create_expense,
     create_user,
     get_category_totals,
     get_expense_summary,
@@ -18,6 +28,18 @@ from database.db import (
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
+
+CATEGORIES = (
+    "Food",
+    "Transport",
+    "Bills",
+    "Health",
+    "Entertainment",
+    "Shopping",
+    "Other",
+)
+MAX_AMOUNT = Decimal("10000000")
+MAX_DESCRIPTION_LENGTH = 200
 
 with app.app_context():
     init_db()
@@ -66,6 +88,81 @@ def _parse_date_filter(args):
         return values, unfiltered, error
 
     return values, {"date_from": start or None, "date_to": end or None}, None
+
+
+def _parse_amount(value):
+    """Return (amount, error) for the amount typed into the expense form."""
+    try:
+        amount = Decimal(value)
+    except InvalidOperation:
+        return None, "Enter the amount as a number."
+
+    if not amount.is_finite():
+        return None, "Enter the amount as a number."
+    if amount <= 0:
+        return None, "Amount must be greater than 0."
+    if amount > MAX_AMOUNT:
+        return None, f"Amount must be at most {MAX_AMOUNT:,}."
+    if amount != amount.quantize(Decimal("0.01")):
+        return None, "Amount can have at most two decimal places."
+
+    return float(amount), None
+
+
+def _parse_expense_form(form):
+    """Read and validate the add-expense form.
+
+    Returns the values to show in the form, the fields to save and an error
+    message. The fields are None when there is an error.
+    """
+    values = {
+        name: form.get(name, "").strip()
+        for name in ("amount", "date", "description")
+    }
+    # Not trimmed: the category must match the list exactly.
+    values["category"] = form.get("category", "")
+
+    if not (values["amount"] and values["category"] and values["date"]):
+        return values, None, "Amount, category and date are required."
+
+    amount, error = _parse_amount(values["amount"])
+    if error:
+        return values, None, error
+    if values["category"] not in CATEGORIES:
+        return values, None, "Choose a category from the list."
+    if not _is_iso_date(values["date"]):
+        return values, None, "Enter the date as YYYY-MM-DD."
+    if values["date"] > date.today().isoformat():
+        return values, None, "Date cannot be in the future."
+    if len(values["description"]) > MAX_DESCRIPTION_LENGTH:
+        error = f"Description must be at most {MAX_DESCRIPTION_LENGTH} characters."
+        return values, None, error
+
+    fields = {
+        "amount": amount,
+        "category": values["category"],
+        "date": values["date"],
+        "description": values["description"] or None,
+    }
+    return values, fields, None
+
+
+# ------------------------------------------------------------------ #
+# CSRF protection                                                     #
+# ------------------------------------------------------------------ #
+
+def _csrf_token():
+    """Return this session's CSRF token, creating it on first use."""
+    if "csrf_token" not in session:
+        session["csrf_token"] = secrets.token_hex(32)
+    return session["csrf_token"]
+
+
+def _is_valid_csrf_token(value):
+    """Return True if value matches the token stored in the session."""
+    token = session.get("csrf_token")
+    # Compare bytes: compare_digest rejects non-ASCII strings.
+    return bool(token) and secrets.compare_digest(token.encode(), value.encode())
 
 
 # ------------------------------------------------------------------ #
@@ -141,6 +238,39 @@ def logout():
     return redirect(url_for("landing"))
 
 
+@app.route("/expenses/add", methods=["GET", "POST"])
+def add_expense():
+    user_id = session.get("user_id")
+    if not user_id:
+        return redirect(url_for("login"))
+    if get_user_by_id(user_id) is None:
+        session.clear()
+        return redirect(url_for("login"))
+
+    values = {"date": date.today().isoformat()}
+    error = None
+
+    if request.method == "POST":
+        if not _is_valid_csrf_token(request.form.get("csrf_token", "")):
+            abort(400)
+
+        values, fields, error = _parse_expense_form(request.form)
+        if error is None:
+            create_expense(user_id, **fields)
+            return redirect(url_for("profile", added=1))
+
+    return render_template(
+        "add_expense.html",
+        values=values,
+        error=error,
+        categories=CATEGORIES,
+        today=date.today().isoformat(),
+        max_amount=MAX_AMOUNT,
+        max_description_length=MAX_DESCRIPTION_LENGTH,
+        csrf_token=_csrf_token(),
+    )
+
+
 @app.route("/profile")
 def profile():
     user_id = session.get("user_id")
@@ -193,11 +323,6 @@ def profile():
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
-
-
-@app.route("/expenses/add")
-def add_expense():
-    return "Add expense — coming in Step 7"
 
 
 @app.route("/expenses/<int:id>/edit")

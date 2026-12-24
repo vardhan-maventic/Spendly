@@ -54,6 +54,11 @@
 .profile-email { color: var(--ink-soft); }
 .profile-since { font-size: 0.875rem; color: var(--ink-muted); }
 
+.profile-add { margin-left: auto; }
+
+/* The column gap already spaces the success message. */
+.profile-notice { margin-bottom: 0; }
+
 /* Date filter */
 
 .profile-filter {
@@ -189,7 +194,8 @@
 @media (max-width: 600px) {
     .profile-section { padding: 2rem 1rem; }
     .profile-stats { grid-template-columns: 1fr; }
-    .profile-user { gap: 1rem; }
+    .profile-user { flex-wrap: wrap; gap: 1rem; }
+    .profile-add { width: 100%; text-align: center; }
     .profile-filter { flex-direction: column; align-items: stretch; }
     .profile-filter .form-group { flex-basis: auto; }
     .profile-filter .btn-ghost { text-align: center; }
