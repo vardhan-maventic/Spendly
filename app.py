@@ -78,7 +78,7 @@ def login():
     session.clear()
     session["user_id"] = user["id"]
     session["user_name"] = user["name"]
-    return redirect(url_for("landing"))
+    return redirect(url_for("profile"))
 
 
 @app.route("/logout")
@@ -87,13 +87,51 @@ def logout():
     return redirect(url_for("landing"))
 
 
+@app.route("/profile")
+def profile():
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    # Hardcoded sample data until the profile is connected to the database.
+    user = {
+        "initials": "DU",
+        "name": "Demo User",
+        "email": "demo@spendly.com",
+        "member_since": "January 2026",
+    }
+    stats = {"total_spent": 7500, "transaction_count": 8, "top_category": "Shopping"}
+    transactions = [
+        {"date": "24 Dec 2026", "description": "Groceries", "category": "Food", "amount": 1200},
+        {"date": "21 Dec 2026", "description": "Miscellaneous", "category": "Other", "amount": 150},
+        {"date": "18 Dec 2026", "description": "Clothes", "category": "Shopping", "amount": 2200},
+        {"date": "14 Dec 2026", "description": "Movie tickets", "category": "Entertainment", "amount": 600},
+        {"date": "11 Dec 2026", "description": "Pharmacy", "category": "Health", "amount": 450},
+        {"date": "08 Dec 2026", "description": "Electricity bill", "category": "Bills", "amount": 1850},
+        {"date": "04 Dec 2026", "description": "Fuel", "category": "Transport", "amount": 800},
+        {"date": "01 Dec 2026", "description": "Lunch", "category": "Food", "amount": 250},
+    ]
+    categories = [
+        {"name": "Shopping", "total": 2200},
+        {"name": "Bills", "total": 1850},
+        {"name": "Food", "total": 1450},
+        {"name": "Transport", "total": 800},
+        {"name": "Entertainment", "total": 600},
+        {"name": "Health", "total": 450},
+        {"name": "Other", "total": 150},
+    ]
+
+    return render_template(
+        "profile.html",
+        user=user,
+        stats=stats,
+        transactions=transactions,
+        categories=categories,
+    )
+
+
 # ------------------------------------------------------------------ #
 # Placeholder routes — students will implement these                  #
 # ------------------------------------------------------------------ #
-
-@app.route("/profile")
-def profile():
-    return "Profile page — coming in Step 4"
 
 
 @app.route("/expenses/add")
