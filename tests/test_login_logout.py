@@ -20,7 +20,7 @@ def test_demo_user_can_sign_in(client):
     response = client.post("/login", data=DEMO)
 
     assert response.status_code == 302
-    assert response.location == "/"
+    assert response.location == "/profile"
     assert session_data(client) == {"user_id": 1, "user_name": "Demo User"}
 
 
