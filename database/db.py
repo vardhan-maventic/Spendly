@@ -94,40 +94,58 @@ def get_user_by_id(user_id):
         conn.close()
 
 
-def get_recent_expenses(user_id, limit=10):
-    """Return the user's latest expenses, newest first."""
+def get_recent_expenses(user_id, limit=10, date_from=None, date_to=None):
+    """Return the user's latest expenses, newest first.
+
+    date_from and date_to are optional inclusive YYYY-MM-DD bounds.
+    """
     conn = get_db()
     try:
         return conn.execute(
             "SELECT date, description, category, amount FROM expenses "
-            "WHERE user_id = ? ORDER BY date DESC, id DESC LIMIT ?",
-            (user_id, limit),
+            "WHERE user_id = ? "
+            "AND (? IS NULL OR substr(date, 1, 10) >= ?) "
+            "AND (? IS NULL OR substr(date, 1, 10) <= ?) "
+            "ORDER BY date DESC, id DESC LIMIT ?",
+            (user_id, date_from, date_from, date_to, date_to, limit),
         ).fetchall()
     finally:
         conn.close()
 
 
-def get_expense_summary(user_id):
-    """Return the total spent and the number of expenses for the user."""
+def get_expense_summary(user_id, date_from=None, date_to=None):
+    """Return the total spent and the number of expenses for the user.
+
+    date_from and date_to are optional inclusive YYYY-MM-DD bounds.
+    """
     conn = get_db()
     try:
         return conn.execute(
             "SELECT COALESCE(SUM(amount), 0) AS total_spent, "
-            "COUNT(*) AS transaction_count FROM expenses WHERE user_id = ?",
-            (user_id,),
+            "COUNT(*) AS transaction_count FROM expenses "
+            "WHERE user_id = ? "
+            "AND (? IS NULL OR substr(date, 1, 10) >= ?) "
+            "AND (? IS NULL OR substr(date, 1, 10) <= ?)",
+            (user_id, date_from, date_from, date_to, date_to),
         ).fetchone()
     finally:
         conn.close()
 
 
-def get_category_totals(user_id):
-    """Return the user's total per category, largest first."""
+def get_category_totals(user_id, date_from=None, date_to=None):
+    """Return the user's total per category, largest first.
+
+    date_from and date_to are optional inclusive YYYY-MM-DD bounds.
+    """
     conn = get_db()
     try:
         return conn.execute(
             "SELECT category AS name, SUM(amount) AS total FROM expenses "
-            "WHERE user_id = ? GROUP BY category ORDER BY total DESC, name",
-            (user_id,),
+            "WHERE user_id = ? "
+            "AND (? IS NULL OR substr(date, 1, 10) >= ?) "
+            "AND (? IS NULL OR substr(date, 1, 10) <= ?) "
+            "GROUP BY category ORDER BY total DESC, name",
+            (user_id, date_from, date_from, date_to, date_to),
         ).fetchall()
     finally:
         conn.close()
