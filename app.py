@@ -39,6 +39,35 @@ def _format_date(value, pattern):
     return date.fromisoformat(value[:10]).strftime(pattern)
 
 
+def _is_iso_date(value):
+    """Return True if value is a real date written as YYYY-MM-DD."""
+    try:
+        # The round trip rejects other ISO forms, such as 20261224.
+        return date.fromisoformat(value).isoformat() == value
+    except ValueError:
+        return False
+
+
+def _parse_date_filter(args):
+    """Read the optional from and to dates from the query string.
+
+    Returns the values to show in the form, the bounds to query with and an
+    error message. Rejected input leaves both bounds unset.
+    """
+    start = args.get("from", "").strip()
+    end = args.get("to", "").strip()
+    values = {"from": start, "to": end}
+    unfiltered = {"date_from": None, "date_to": None}
+
+    if any(value and not _is_iso_date(value) for value in (start, end)):
+        return values, unfiltered, "Enter dates as YYYY-MM-DD."
+    if start and end and start > end:
+        error = "The From date must be on or before the To date."
+        return values, unfiltered, error
+
+    return values, {"date_from": start or None, "date_to": end or None}, None
+
+
 # ------------------------------------------------------------------ #
 # Routes                                                             #
 # ------------------------------------------------------------------ #
@@ -131,8 +160,9 @@ def profile():
         "email": account["email"],
         "member_since": _format_date(created_at, "%B %Y") if created_at else "—",
     }
-    categories = get_category_totals(user_id)
-    summary = get_expense_summary(user_id)
+    filter_values, bounds, filter_error = _parse_date_filter(request.args)
+    categories = get_category_totals(user_id, **bounds)
+    summary = get_expense_summary(user_id, **bounds)
     stats = {
         "total_spent": summary["total_spent"],
         "transaction_count": summary["transaction_count"],
@@ -145,7 +175,7 @@ def profile():
             "category": row["category"],
             "amount": row["amount"],
         }
-        for row in get_recent_expenses(user_id)
+        for row in get_recent_expenses(user_id, **bounds)
     ]
 
     return render_template(
@@ -154,6 +184,9 @@ def profile():
         stats=stats,
         transactions=transactions,
         categories=categories,
+        filter_values=filter_values,
+        filter_error=filter_error,
+        is_filtered=any(bounds.values()),
     )
 
 
